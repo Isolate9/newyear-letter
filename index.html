@@ -143,8 +143,8 @@
     }
 
     @keyframes screen-in {
-      from { opacity: 0; transform: translateY(16px); }
-      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
 
     .screen-inner {
@@ -192,7 +192,7 @@
     .hero-title .line { display: block; }
 
     .hero-title, .section-title, .ask-title, .yes-title,
-    .relation-card h2, .quiet-card h2 {
+    .relation-card h2, .quiet-card h2, .letter-quote, .letter-coda {
       text-wrap: balance;
     }
 
@@ -275,13 +275,6 @@
       box-shadow:
         0 10px 24px rgba(137, 9, 77, .14),
         inset 0 1px 0 #fff;
-    }
-
-    .sound-hint {
-      margin: 18px 0 0;
-      font-size: 13px;
-      letter-spacing: .14em;
-      color: rgba(255, 255, 255, .7);
     }
 
     .link-btn {
@@ -538,6 +531,120 @@
       text-shadow: 0 1px 10px rgba(104, 4, 60, .18);
     }
 
+    .letter-wrap {
+      width: 100%;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .letter-card {
+      position: relative;
+      width: 100%;
+      padding: clamp(28px, 4.2vw, 52px);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, .8);
+      border-radius: 34px;
+      background: linear-gradient(180deg, rgba(255, 252, 254, .98), rgba(255, 245, 251, .97));
+      color: var(--ink);
+      box-shadow:
+        0 28px 90px rgba(107, 9, 62, .29),
+        inset 0 1px 0 rgba(255, 255, 255, .9);
+      text-align: center;
+      animation: card-in .45s cubic-bezier(.2, .7, .2, 1) both;
+    }
+
+    .letter-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, rgba(223, 15, 115, 0), rgba(223, 15, 115, .55), rgba(223, 15, 115, 0));
+    }
+
+    .letter-kicker {
+      margin: 0 0 14px;
+      color: #d31677;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .16em;
+    }
+
+    .letter-quote {
+      max-width: 680px;
+      margin: 0 auto;
+      color: #ae105f;
+      font-size: clamp(29px, 3.8vw, 46px);
+      line-height: 1.45;
+      font-weight: 800;
+      letter-spacing: .015em;
+    }
+
+    .letter-body {
+      max-width: 620px;
+      margin: clamp(22px, 3vw, 30px) auto 0;
+      color: var(--ink-soft);
+      font-size: clamp(16px, 1.45vw, 19.5px);
+      line-height: 1.95;
+    }
+
+    .letter-body p { margin: 0 0 12px; }
+    .letter-body p:last-child { margin-bottom: 0; }
+
+    .letter-body code {
+      display: inline-block;
+      padding: 1px 7px;
+      border: 1px solid rgba(223, 15, 115, .14);
+      border-radius: 7px;
+      background: rgba(223, 15, 115, .08);
+      color: #b41161;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: .9em;
+      line-height: 1.35;
+    }
+
+    .letter-coda {
+      max-width: 620px;
+      margin: clamp(22px, 3vw, 30px) auto 0;
+      padding-top: 20px;
+      border-top: 1px solid rgba(184, 22, 102, .16);
+      color: #b31265;
+      font-size: clamp(19px, 2vw, 27px);
+      line-height: 1.7;
+      font-weight: 800;
+      letter-spacing: .02em;
+    }
+
+    .letter-coda p { margin: 0; }
+
+    .letter-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px 16px;
+      margin-top: clamp(24px, 3.6vh, 34px);
+    }
+
+    .dodge-btn {
+      transition:
+        transform .18s ease,
+        box-shadow .18s ease,
+        filter .18s ease,
+        left .3s cubic-bezier(.2, .8, .2, 1),
+        top .3s cubic-bezier(.2, .8, .2, 1);
+    }
+
+    .dodge-btn.is-floating {
+      position: fixed;
+      z-index: 30;
+      margin: 0;
+    }
+
+    .dodge-btn.is-gone {
+      display: none !important;
+    }
+
     .ask-card {
       margin-top: clamp(22px, 3.5vh, 32px);
       padding: clamp(24px, 3.8vw, 44px);
@@ -547,8 +654,6 @@
       box-shadow:
         0 24px 70px rgba(86, 8, 56, .26),
         inset 0 1px 0 rgba(255, 255, 255, .16);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
       text-align: center;
     }
 
@@ -717,7 +822,7 @@
       }
       .identity span { font-size: clamp(14px, 4vw, 18px); }
       .identity .is-long { font-size: clamp(12px, 3.4vw, 15px); }
-      .relation-card, .quiet-card { border-radius: 27px; }
+      .relation-card, .quiet-card, .letter-card { border-radius: 27px; }
       .relation-actions .btn, .quiet-actions .btn { min-width: 190px; }
     }
 
@@ -767,23 +872,9 @@
         <p class="hero-sub">把这一年最后的温柔，留给我</p>
         <div class="button-row">
           <button class="btn primary" type="button" data-go="identity" data-start-music="1">同意</button>
-          <button class="btn soft" type="button" data-go="hesitate">再想想</button>
+          <button class="btn soft dodge-btn" type="button" data-dodge>再想想</button>
         </div>
-        <p class="sound-hint" id="soundHint" hidden>点下「同意」，音乐就会响起</p>
         <p class="year-mark">2026 → 2027</p>
-      </div>
-    </section>
-
-    <section class="screen" id="screen-hesitate" aria-label="再想想">
-      <div class="screen-inner">
-        <div class="quiet-card">
-          <svg class="mini-heart" viewBox="0 0 24 24" aria-hidden="true"><use href="#heartShape"/></svg>
-          <h2>没关系，我不催你。</h2>
-          <p>等你想好了，再回来。</p>
-          <div class="quiet-actions">
-            <button class="btn primary" type="button" data-go="start">回到问题</button>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -826,10 +917,32 @@
           <p class="relation-body" id="relationBody"></p>
           <p class="relation-turn" id="relationTurn"></p>
           <div class="relation-actions">
-            <button class="btn primary" type="button" data-go="ask">听我说下去</button>
+            <button class="btn primary" type="button" data-go="letter">听我说下去</button>
             <button class="link-btn dark" type="button" data-go="identity">换一个身份</button>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-letter" aria-label="写给你的话">
+      <div class="letter-wrap">
+        <article class="letter-card">
+          <p class="letter-kicker">琳，离 2027 年只有几天了</p>
+          <blockquote class="letter-quote">“即使世界毁灭<br>我依然想见你一面”</blockquote>
+          <div class="letter-body">
+            <p>谁又能说人生何尝不是一串代码，<code>return</code> 返回后都会有结果</p>
+            <p>我们是否也是一串代码……</p>
+            <p>但无论结局是否完美，喜欢你这件事我绝不后悔。</p>
+            <p>新的世界犹如一望无际的白纸——静静地等待着真实的继续书写。</p>
+          </div>
+          <div class="letter-coda">
+            <p>即使你是一团荆棘</p>
+            <p>都能在我心头绽放出满树的花</p>
+          </div>
+          <div class="letter-actions">
+            <button class="btn primary" type="button" data-go="ask">还有最后一句</button>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -846,8 +959,8 @@
             <p><strong>只是这一次，我想把话认真说完：<br>我还是想和你在一起。</strong></p>
           </div>
           <div class="button-row ask-actions">
-            <button class="btn primary" type="button" data-go="yes">我愿意</button>
-            <button class="btn soft" type="button" data-go="think">再想想</button>
+            <button class="btn primary" type="button" data-go="yes" data-start-music="1">我愿意</button>
+            <button class="btn soft dodge-btn" type="button" data-dodge>再想想</button>
           </div>
         </div>
       </div>
@@ -870,20 +983,6 @@
       </div>
     </section>
 
-    <section class="screen" id="screen-think" aria-label="再想想">
-      <div class="screen-inner">
-        <div class="quiet-card">
-          <svg class="mini-heart" viewBox="0 0 24 24" aria-hidden="true"><use href="#heartShape"/></svg>
-          <h2>好，我不逼你。</h2>
-          <p>谢谢你愿意看到这里。</p>
-          <p>我认真说过了：我还是想和你在一起。</p>
-          <p>等你想回答的时候，再回来就好。</p>
-          <div class="quiet-actions">
-            <button class="btn soft" type="button" data-go="ask">回到问题</button>
-          </div>
-        </div>
-      </div>
-    </section>
   </main>
 
   <audio id="bgm" src="assets/bgm.mp3" preload="metadata" loop></audio>
@@ -939,9 +1038,9 @@
       const screens = Array.from(document.querySelectorAll('.screen'));
       const bgm = document.getElementById('bgm');
       const musicToggle = document.getElementById('musicToggle');
-      const soundHint = document.getElementById('soundHint');
 
       const MUSIC_VOLUME = 0.78;
+      const dodgeCounts = new WeakMap();
       let selectedRelation = null;
       let musicStarted = false;
       let musicFadeTimer = null;
@@ -998,18 +1097,15 @@
 
       bgm.addEventListener('loadedmetadata', () => {
         musicToggle.hidden = false;
-        soundHint.hidden = false;
         syncMusicButton();
       });
 
       bgm.addEventListener('error', () => {
         musicToggle.hidden = true;
-        soundHint.hidden = true;
       });
 
       if (bgm.readyState >= 1) {
         musicToggle.hidden = false;
-        soundHint.hidden = false;
       }
 
       musicToggle.addEventListener('click', () => {
@@ -1020,6 +1116,63 @@
         bgm.muted = !bgm.muted;
         syncMusicButton();
       });
+
+      function dodgeButton(button) {
+        const tries = (dodgeCounts.get(button) || 0) + 1;
+        dodgeCounts.set(button, tries);
+
+        if (tries > 3) {
+          button.classList.add('is-gone');
+          button.setAttribute('aria-hidden', 'true');
+          button.tabIndex = -1;
+          return;
+        }
+
+        if (!button.classList.contains('is-floating')) {
+          const original = button.getBoundingClientRect();
+          button.style.width = original.width + 'px';
+          button.classList.add('is-floating');
+        }
+
+        const rect = button.getBoundingClientRect();
+        const primary = button.closest('.button-row')
+          ? button.closest('.button-row').querySelector('.btn.primary')
+          : null;
+        const avoid = primary ? primary.getBoundingClientRect() : null;
+        const margin = Math.max(14, Math.min(28, Math.min(window.innerWidth, window.innerHeight) * 0.05));
+        const maxLeft = Math.max(margin, window.innerWidth - rect.width - margin);
+        const maxTop = Math.max(margin, window.innerHeight - rect.height - margin);
+        let left = margin + Math.random() * Math.max(0, maxLeft - margin);
+        let top = margin + Math.random() * Math.max(0, maxTop - margin);
+
+        if (avoid) {
+          for (let i = 0; i < 18; i++) {
+            const overlaps =
+              left < avoid.right + 16 &&
+              left + rect.width > avoid.left - 16 &&
+              top < avoid.bottom + 16 &&
+              top + rect.height > avoid.top - 16;
+            if (!overlaps) break;
+            left = margin + Math.random() * Math.max(0, maxLeft - margin);
+            top = margin + Math.random() * Math.max(0, maxTop - margin);
+          }
+        }
+
+        button.style.left = Math.round(left) + 'px';
+        button.style.top = Math.round(top) + 'px';
+      }
+
+      function resetDodgeButtons() {
+        document.querySelectorAll('[data-dodge]').forEach((button) => {
+          dodgeCounts.delete(button);
+          button.classList.remove('is-floating', 'is-gone');
+          button.removeAttribute('aria-hidden');
+          button.removeAttribute('tabindex');
+          button.style.width = '';
+          button.style.left = '';
+          button.style.top = '';
+        });
+      }
 
       function selectRelation(key) {
         const rel = RELATIONS[key];
@@ -1041,6 +1194,13 @@
           return;
         }
 
+        const dodge = event.target.closest('[data-dodge]');
+        if (dodge) {
+          playMusic();
+          dodgeButton(dodge);
+          return;
+        }
+
         const identity = event.target.closest('.identity');
         if (identity) {
           selectRelation(identity.dataset.rel);
@@ -1058,6 +1218,7 @@
           bgm.currentTime = 0;
           bgm.volume = 0;
           musicStarted = false;
+          resetDodgeButtons();
           show('start');
         }
       });
