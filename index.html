@@ -1043,9 +1043,7 @@
 
       const MUSIC_VOLUME = 0.78;
       const dodgeCounts = new WeakMap();
-      const dodgeTimers = new WeakMap();
-      const DODGE_MOVES = 2;
-      const OVERLAP_DELAY = 700;
+      const DODGE_RANDOM_MOVES = 1;
       let selectedRelation = null;
       let musicStarted = false;
       let musicFadeTimer = null;
@@ -1130,7 +1128,7 @@
         const primary = row ? row.querySelector('.btn.primary') : null;
         if (!primary) return;
 
-        if (tries <= DODGE_MOVES) {
+        if (tries <= DODGE_RANDOM_MOVES) {
           if (!button.classList.contains('is-floating')) {
             const original = button.getBoundingClientRect();
             button.style.width = original.width + 'px';
@@ -1172,22 +1170,13 @@
         button.style.left = target.left + 'px';
         button.style.top = target.top + 'px';
 
-        if (!dodgeTimers.has(button)) {
-          const timer = window.setTimeout(() => {
-            dodgeTimers.delete(button);
-            show(button.dataset.dodge);
-          }, OVERLAP_DELAY);
-          dodgeTimers.set(button, timer);
+        if (tries > DODGE_RANDOM_MOVES + 1) {
+          show(button.dataset.dodge);
         }
       }
 
       function resetDodgeButtons() {
         document.querySelectorAll('[data-dodge]').forEach((button) => {
-          const timer = dodgeTimers.get(button);
-          if (timer) {
-            clearTimeout(timer);
-            dodgeTimers.delete(button);
-          }
           dodgeCounts.delete(button);
           button.classList.remove('is-floating', 'is-overlapping');
           button.style.width = '';
