@@ -641,8 +641,10 @@
       margin: 0;
     }
 
-    .dodge-btn.is-gone {
-      display: none !important;
+    .dodge-btn.is-overlapping {
+      padding-left: 16px;
+      padding-right: 16px;
+      white-space: nowrap;
     }
 
     .ask-card {
@@ -872,7 +874,7 @@
         <p class="hero-sub">把这一年最后的温柔，留给我</p>
         <div class="button-row">
           <button class="btn primary" type="button" data-go="identity" data-start-music="1">同意</button>
-          <button class="btn soft dodge-btn" type="button" data-dodge>再想想</button>
+          <button class="btn soft dodge-btn" type="button" data-dodge="identity">再想想</button>
         </div>
         <p class="year-mark">2026 → 2027</p>
       </div>
@@ -928,7 +930,7 @@
       <div class="letter-wrap">
         <article class="letter-card">
           <p class="letter-kicker">琳，离 2027 年只有几天了</p>
-          <blockquote class="letter-quote">“即使世界毁灭<br>我依然想见你一面”</blockquote>
+          <p class="letter-quote">即使世界毁灭<br>我依然想见你一面</p>
           <div class="letter-body">
             <p>谁又能说人生何尝不是一串代码，<code>return</code> 返回后都会有结果</p>
             <p>我们是否也是一串代码……</p>
@@ -960,7 +962,7 @@
           </div>
           <div class="button-row ask-actions">
             <button class="btn primary" type="button" data-go="yes" data-start-music="1">我愿意</button>
-            <button class="btn soft dodge-btn" type="button" data-dodge>再想想</button>
+            <button class="btn soft dodge-btn" type="button" data-dodge="yes">再想想</button>
           </div>
         </div>
       </div>
@@ -985,7 +987,7 @@
 
   </main>
 
-  <audio id="bgm" src="assets/bgm.mp3" preload="metadata" loop></audio>
+  <audio id="bgm" src="assets/music-2027.mp3" preload="metadata" loop></audio>
   <button class="music-toggle" id="musicToggle" type="button" aria-label="播放音乐" hidden>♪</button>
 
   <noscript>
@@ -1041,6 +1043,9 @@
 
       const MUSIC_VOLUME = 0.78;
       const dodgeCounts = new WeakMap();
+      const dodgeTimers = new WeakMap();
+      const DODGE_MOVES = 2;
+      const OVERLAP_DELAY = 700;
       let selectedRelation = null;
       let musicStarted = false;
       let musicFadeTimer = null;
@@ -1121,31 +1126,25 @@
         const tries = (dodgeCounts.get(button) || 0) + 1;
         dodgeCounts.set(button, tries);
 
-        if (tries > 3) {
-          button.classList.add('is-gone');
-          button.setAttribute('aria-hidden', 'true');
-          button.tabIndex = -1;
-          return;
-        }
+        const row = button.closest('.button-row');
+        const primary = row ? row.querySelector('.btn.primary') : null;
+        if (!primary) return;
 
-        if (!button.classList.contains('is-floating')) {
-          const original = button.getBoundingClientRect();
-          button.style.width = original.width + 'px';
-          button.classList.add('is-floating');
-        }
+        if (tries <= DODGE_MOVES) {
+          if (!button.classList.contains('is-floating')) {
+            const original = button.getBoundingClientRect();
+            button.style.width = original.width + 'px';
+            button.classList.add('is-floating');
+          }
 
-        const rect = button.getBoundingClientRect();
-        const primary = button.closest('.button-row')
-          ? button.closest('.button-row').querySelector('.btn.primary')
-          : null;
-        const avoid = primary ? primary.getBoundingClientRect() : null;
-        const margin = Math.max(14, Math.min(28, Math.min(window.innerWidth, window.innerHeight) * 0.05));
-        const maxLeft = Math.max(margin, window.innerWidth - rect.width - margin);
-        const maxTop = Math.max(margin, window.innerHeight - rect.height - margin);
-        let left = margin + Math.random() * Math.max(0, maxLeft - margin);
-        let top = margin + Math.random() * Math.max(0, maxTop - margin);
+          const rect = button.getBoundingClientRect();
+          const avoid = primary.getBoundingClientRect();
+          const margin = Math.max(14, Math.min(28, Math.min(window.innerWidth, window.innerHeight) * 0.05));
+          const maxLeft = Math.max(margin, window.innerWidth - rect.width - margin);
+          const maxTop = Math.max(margin, window.innerHeight - rect.height - margin);
+          let left = margin + Math.random() * Math.max(0, maxLeft - margin);
+          let top = margin + Math.random() * Math.max(0, maxTop - margin);
 
-        if (avoid) {
           for (let i = 0; i < 18; i++) {
             const overlaps =
               left < avoid.right + 16 &&
@@ -1156,19 +1155,43 @@
             left = margin + Math.random() * Math.max(0, maxLeft - margin);
             top = margin + Math.random() * Math.max(0, maxTop - margin);
           }
+
+          button.style.left = Math.round(left) + 'px';
+          button.style.top = Math.round(top) + 'px';
+          return;
         }
 
-        button.style.left = Math.round(left) + 'px';
-        button.style.top = Math.round(top) + 'px';
+        if (!button.classList.contains('is-floating')) {
+          button.classList.add('is-floating');
+        }
+        button.classList.add('is-overlapping');
+
+        const target = primary.getBoundingClientRect();
+        button.style.width = target.width + 'px';
+        button.style.height = target.height + 'px';
+        button.style.left = target.left + 'px';
+        button.style.top = target.top + 'px';
+
+        if (!dodgeTimers.has(button)) {
+          const timer = window.setTimeout(() => {
+            dodgeTimers.delete(button);
+            show(button.dataset.dodge);
+          }, OVERLAP_DELAY);
+          dodgeTimers.set(button, timer);
+        }
       }
 
       function resetDodgeButtons() {
         document.querySelectorAll('[data-dodge]').forEach((button) => {
+          const timer = dodgeTimers.get(button);
+          if (timer) {
+            clearTimeout(timer);
+            dodgeTimers.delete(button);
+          }
           dodgeCounts.delete(button);
-          button.classList.remove('is-floating', 'is-gone');
-          button.removeAttribute('aria-hidden');
-          button.removeAttribute('tabindex');
+          button.classList.remove('is-floating', 'is-overlapping');
           button.style.width = '';
+          button.style.height = '';
           button.style.left = '';
           button.style.top = '';
         });
